@@ -1,0 +1,17 @@
+# Allowlist: only the calculator (site/), the rules documents (Rules/) and the
+# files that describe them are published. Everything else in this folder
+# (local tests and tools) stays local. Add a line here only for something
+# meant to be public.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/LICENSING.md
+!/netlify.toml
+!/site/
+!/Rules/
+
+# OS files
+Thumbs.db
+.DS_Store
+desktop.ini

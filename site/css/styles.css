@@ -1,0 +1,621 @@
+/* RSV Immunization Calculator — mobile first, light and dark. */
+
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --text: #16191d;
+  --text-2: #4b5560;
+  --border: #d8dde3;
+  --border-strong: #b7c0ca;
+  --accent: #1f5fa8;
+  --accent-text: #ffffff;
+  --focus: #2f7de1;
+
+  --give-bg: #e7f4ec;   --give-fg: #14532d;   --give-bd: #3f9d63;
+  --warn-bg: #fdf3dc;   --warn-fg: #6b4a05;   --warn-bd: #d29b1c;
+  --stop-bg: #fbe9e8;   --stop-fg: #8a1c15;   --stop-bd: #d0473d;
+  --none-bg: #eef1f4;   --none-fg: #2e3740;   --none-bd: #8b97a4;
+  --plan-bg: #e8f0fb;   --plan-fg: #17406f;   --plan-bd: #2f74c8;
+  --ref-bg: #eceff3;     /* reference panels: read-only */
+  --input-bg: #f7f9fc;   /* form fields */
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171c;
+    --surface: #1c2027;
+    --surface-2: #252a33;
+    --text: #e8ebef;
+    --text-2: #a8b2bd;
+    --border: #333a44;
+    --border-strong: #4a5360;
+    --accent: #6aa6ec;
+    --accent-text: #0d1520;
+    --focus: #79b2f2;
+    --give-bg: #15301f;  --give-fg: #a9e3bd;  --give-bd: #3f9d63;
+    --warn-bg: #352a10;  --warn-fg: #f2d38c;  --warn-bd: #c9951c;
+    --stop-bg: #3a1714;  --stop-fg: #f5b4ae;  --stop-bd: #d0473d;
+    --none-bg: #252a33;  --none-fg: #cfd6de;  --none-bd: #6b7682;
+    --plan-bg: #15263d;  --plan-fg: #a9c9f2;  --plan-bd: #4a8ad6;
+    --ref-bg: #181b21;
+    --input-bg: #14171c;
+    --shadow: none;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171c; --surface: #1c2027; --surface-2: #252a33; --text: #e8ebef; --text-2: #a8b2bd;
+  --border: #333a44; --border-strong: #4a5360; --accent: #6aa6ec; --accent-text: #0d1520; --focus: #79b2f2;
+  --give-bg: #15301f; --give-fg: #a9e3bd; --give-bd: #3f9d63;
+  --warn-bg: #352a10; --warn-fg: #f2d38c; --warn-bd: #c9951c;
+  --stop-bg: #3a1714; --stop-fg: #f5b4ae; --stop-bd: #d0473d;
+  --none-bg: #252a33; --none-fg: #cfd6de; --none-bd: #6b7682;
+  --plan-bg: #15263d; --plan-fg: #a9c9f2; --plan-bd: #4a8ad6;
+  --ref-bg: #181b21; --input-bg: #14171c;
+  --shadow: none; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 var(--font);
+}
+
+a { color: var(--accent); }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+[hidden] { display: none !important; }
+
+/* ---------------------------------------------------------------- header */
+
+.masthead { padding: 20px 16px 8px; }
+.masthead-inner { max-width: 1120px; margin: 0 auto; }
+.masthead h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; }
+.subtitle { margin: 4px 0 0; color: var(--text-2); }
+.privacy { margin: 8px 0 0; font-size: 0.875rem; color: var(--text-2); }
+
+/* -------------------------------------------------------------- overview */
+
+.overview { max-width: 1120px; margin: 0 auto; padding: 8px 16px 0; }
+
+/* Reference panel: flat and tinted, so it never reads as something to fill in. */
+.overview-card {
+  background: var(--ref-bg);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.overview-card > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  list-style: none; cursor: pointer;
+}
+.overview-card > summary::-webkit-details-marker { display: none; }
+.overview-title { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.overview-card > summary h2 { margin: 0; font-size: 1.0625rem; }
+.tag {
+  font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--surface); color: var(--text-2); border: 1px solid var(--border-strong);
+}
+
+/* Heading band that opens the calculator. */
+.calc-intro {
+  max-width: 1120px;
+  margin: 28px auto 0;
+  padding: 20px 16px 0;
+  border-top: 2px solid var(--border);
+}
+.calc-intro h2 { margin: 0; font-size: 1.375rem; letter-spacing: -0.01em; }
+.calc-intro p { margin: 4px 0 0; color: var(--text-2); }
+.overview-toggle::after { content: "Hide"; color: var(--accent); font-size: 0.875rem; }
+.overview-card:not([open]) .overview-toggle::after { content: "Show"; }
+.overview-card > .hint { margin: 4px 0 16px; }
+
+.flow { display: grid; gap: 20px; }
+.lane { display: flex; flex-direction: column; align-items: stretch; }
+
+.flow-node {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 10px 12px;
+  text-align: center;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.flow-node strong { font-weight: 600; }
+.flow-node > span { display: block; font-size: 0.8125rem; color: var(--text-2); }
+.flow-age strong { display: block; }
+.flow-question { background: var(--surface-2); }
+.flow-node .flow-when {
+  font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.flow-title { display: block; margin: 2px 0; }
+.flow-node .flow-or { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 2px 0; }
+.flow-give { background: var(--give-bg); border-color: var(--give-bd); }
+.flow-give, .flow-give > span { color: var(--give-fg); }
+.flow-none { background: var(--none-bg); border-color: var(--none-bd); }
+.flow-none, .flow-none > span { color: var(--none-fg); }
+
+.flow-outcomes { display: grid; gap: 8px; }
+@media (min-width: 480px) { .flow-outcomes { grid-template-columns: 1fr 1fr; } }
+
+/* Arrows: down on phones, right on wide screens. */
+.flow-arrow {
+  position: relative; align-self: center;
+  width: 2px; height: 18px; margin: 2px 0 8px;
+  background: var(--border-strong);
+}
+.flow-arrow::after {
+  content: ""; position: absolute; left: -4px; bottom: -6px;
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-top: 7px solid var(--border-strong);
+}
+
+@media (min-width: 860px) {
+  .lane { flex-direction: row; align-items: center; }
+  .flow-age { flex: 0 0 150px; }
+  .flow-question { flex: 0 0 230px; }
+  .flow-outcomes { flex: 1; grid-template-columns: 1fr 1fr; }
+  .flow-arrow { width: 22px; height: 2px; margin: 0 10px 0 6px; }
+  .flow-arrow::after {
+    left: auto; bottom: auto; right: -6px; top: -4px;
+    border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+    border-left: 7px solid var(--border-strong); border-right: 0;
+  }
+}
+
+.flow-notes { display: grid; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.flow-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; }
+.flow-row-label {
+  flex: 0 0 56px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--text-2);
+}
+.pill {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  font-size: 0.8125rem; border: 1px solid;
+}
+.pill-give { background: var(--give-bg); color: var(--give-fg); border-color: var(--give-bd); }
+.pill-plan { background: var(--plan-bg); color: var(--plan-fg); border-color: var(--plan-bd); }
+.flow-checks {
+  flex: 1 1 240px; margin: 0; padding-left: 18px;
+  display: grid; gap: 2px; font-size: 0.875rem; color: var(--text-2);
+}
+
+/* ---------------------------------------------------------------- layout */
+
+.layout {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 8px 16px 24px;
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 420px; align-items: start; }
+  .result-wrap { position: sticky; top: 16px; }
+}
+
+.form { display: grid; gap: 16px; min-width: 0; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+}
+.card h2 { margin: 0 0 12px; font-size: 1.0625rem; }
+
+/* Input cards: accent edge plus a step number. Hidden cards are skipped by
+   the counter, so visible steps always run 1, 2, 3... */
+.form { counter-reset: step; }
+.card-input { border-left: 4px solid var(--accent); }
+.card-input h2 { display: flex; align-items: center; gap: 10px; }
+.card-input h2::before {
+  counter-increment: step;
+  content: counter(step);
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-text);
+  font-size: 0.875rem; font-weight: 700;
+}
+
+.grid-2, .grid-3 { display: grid; gap: 12px; }
+.card .grid-2 { margin-bottom: 12px; }
+@media (min-width: 520px) {
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+}
+
+/* ---------------------------------------------------------------- fields */
+
+.field { margin: 0 0 12px; padding: 0; border: 0; min-width: 0; }
+.field:last-child { margin-bottom: 0; }
+.field > label, .field > legend { display: block; font-weight: 600; margin-bottom: 6px; padding: 0; }
+.optional { display: block; font-weight: 400; font-size: 0.875rem; color: var(--text-2); }
+
+input[type="date"], input[type="number"], input[type="text"], select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+input:hover, select:hover { border-color: var(--accent); }
+input::placeholder { color: var(--text-2); opacity: 0.7; }
+
+.input-unit { display: flex; gap: 8px; }
+.input-unit input { flex: 1; min-width: 0; }
+.input-unit select { width: auto; flex: none; }
+
+.ga { display: flex; gap: 12px; }
+.ga-part { display: flex; align-items: center; gap: 8px; flex: 1; font-weight: 400; }
+.ga-part input { max-width: 96px; }
+
+.hint { margin: 6px 0 0; font-size: 0.875rem; color: var(--text-2); }
+
+.age-chip {
+  margin: 12px 0;
+  padding: 8px 12px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+}
+.age-chip strong { font-weight: 600; }
+
+/* Segmented radio buttons */
+.segmented { display: flex; flex-wrap: wrap; gap: 8px; }
+.segmented label { flex: 1 1 0; min-width: 96px; position: relative; }
+.segmented input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.segmented span {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 1.25;
+  min-height: 44px; padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  cursor: pointer;
+  text-align: center;
+}
+.segmented span:hover { border-color: var(--accent); }
+.segmented small { font-size: 0.8125rem; font-weight: 400; opacity: 0.85; }
+.segmented input:checked + span {
+  background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600;
+}
+.segmented input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Checkbox lists */
+.checklist { display: grid; gap: 4px; }
+.check {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 10px 8px; border-radius: var(--radius-sm); cursor: pointer;
+}
+.check:hover { background: var(--surface-2); }
+.check input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+.check small { display: block; color: var(--text-2); font-size: 0.875rem; }
+.check .cite { margin-left: 4px; }
+
+.risk-item { border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.risk-item:last-child { border-bottom: 0; }
+.risk-item details { margin: 0 8px 8px 40px; font-size: 0.875rem; color: var(--text-2); }
+.risk-item summary { cursor: pointer; color: var(--accent); }
+
+details.more { margin-top: 8px; }
+details.more > summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+
+.cite {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.form-actions { display: flex; justify-content: flex-end; }
+button { font: inherit; }
+.btn-quiet {
+  min-height: 44px; padding: 8px 16px;
+  background: transparent; color: var(--accent);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm); cursor: pointer;
+}
+.btn-primary {
+  min-height: 44px; padding: 8px 16px;
+  background: var(--accent); color: var(--accent-text);
+  border: 0; border-radius: var(--radius-sm); font-weight: 600; cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- result */
+
+.result {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  scroll-margin-top: 16px;
+}
+
+.result-head { padding: 16px; border-bottom: 1px solid var(--border); border-left: 6px solid var(--none-bd); background: var(--none-bg); color: var(--none-fg); }
+.result-head .eyebrow { margin: 0; font-size: 0.8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.result-head h2 { margin: 4px 0 0; font-size: 1.375rem; line-height: 1.25; }
+.result-head .meta { margin: 6px 0 0; font-size: 0.875rem; }
+
+.status-give .result-head { background: var(--give-bg); color: var(--give-fg); border-left-color: var(--give-bd); }
+.status-consider .result-head, .status-defer .result-head { background: var(--warn-bg); color: var(--warn-fg); border-left-color: var(--warn-bd); }
+.status-contraindicated .result-head { background: var(--stop-bg); color: var(--stop-fg); border-left-color: var(--stop-bd); }
+.status-schedule .result-head { background: var(--plan-bg); color: var(--plan-fg); border-left-color: var(--plan-bd); }
+
+.result-body { padding: 16px; display: grid; gap: 16px; }
+.result-body h3 { margin: 0 0 8px; font-size: 0.9375rem; }
+
+.doses { display: grid; gap: 8px; }
+.dose {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+.dose-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.dose-name { font-weight: 600; }
+.dose-generic { color: var(--text-2); font-weight: 400; }
+.dose-amount { font-size: 1.25rem; font-weight: 700; white-space: nowrap; }
+.dose-detail { margin: 4px 0 0; font-size: 0.875rem; color: var(--text-2); }
+.or { margin: 0; text-align: center; font-size: 0.8125rem; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.timing { margin: 0; padding: 12px; border-radius: var(--radius-sm); background: var(--warn-bg); color: var(--warn-fg); font-size: 0.9375rem; }
+
+.reasons, .notes { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.reasons li, .notes li { font-size: 0.9375rem; }
+.notes li { color: var(--text-2); }
+
+.result-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.copy-status { font-size: 0.875rem; color: var(--text-2); }
+
+.waiting { padding: 16px; }
+.waiting h2 { margin: 0 0 8px; font-size: 1.0625rem; }
+.waiting ul { margin: 0; padding-left: 20px; color: var(--text-2); }
+
+/* Mobile bar that jumps to the result */
+.peek {
+  position: fixed; left: 16px; right: 16px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-left: 6px solid var(--none-bd);
+  box-shadow: 0 4px 16px rgba(16, 24, 40, 0.18);
+  text-decoration: none; font-weight: 600;
+  z-index: 10;
+}
+.peek::after { content: "View \2193"; font-weight: 400; color: var(--accent); white-space: nowrap; }
+.peek.status-give { border-left-color: var(--give-bd); }
+.peek.status-consider, .peek.status-defer { border-left-color: var(--warn-bd); }
+.peek.status-contraindicated { border-left-color: var(--stop-bd); }
+.peek.status-schedule { border-left-color: var(--plan-bd); }
+@media (min-width: 960px) { .peek { display: none !important; } }
+
+/* ---------------------------------------------------------------- footer */
+
+.footer {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 8px 16px 96px;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+.footer p { margin: 12px 0; }
+.settings {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  color: var(--text);
+}
+.settings summary { cursor: pointer; font-weight: 600; }
+.settings .grid-2 { margin: 12px 0; }
+.version { font-size: 0.8125rem; }
+
+@media print {
+  .form, .peek, .settings, .result-actions, .masthead .privacy { display: none !important; }
+  .layout { display: block; }
+  body { background: #fff; }
+}
+
+/* ------------------------------------------------------ state details
+   Sits UNDER the AAP dose card: the dose is clinical and the same in every
+   state; this block is practical and changes by state. */
+
+.state-block {
+  margin-top: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.state-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+.state-head h3 { margin: 0; font-size: 1rem; }
+.state-head .state-meta { font-size: 0.8125rem; color: var(--text-2); }
+.state-body { padding: 4px 16px 16px; display: grid; gap: 4px; }
+.state-section h4 {
+  margin: 12px 0 6px; font-size: 0.8125rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2);
+}
+.state-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.state-items li { position: relative; padding-left: 22px; font-size: 0.9375rem; }
+.state-items li::before {
+  position: absolute; left: 0; top: 0.05em; font-weight: 700;
+}
+.state-items li.good::before { content: "\2713"; color: var(--give-bd); }
+.state-items li.warn::before { content: "!"; color: var(--warn-bd); left: 5px; }
+.state-items li.neutral::before { content: "\2022"; color: var(--text-2); left: 4px; }
+.state-items .caveat { display: block; font-size: 0.8125rem; color: var(--text-2); margin-top: 2px; }
+.state-items .cite a { color: inherit; text-decoration: none; }
+
+.pill-pos { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; border: 1px solid var(--border-strong); }
+.pill-pos.aap { background: var(--give-bg); color: var(--give-fg); border-color: var(--give-bd); }
+.pill-pos.against { background: var(--stop-bg); color: var(--stop-fg); border-color: var(--stop-bd); }
+.pill-pos.own, .pill-pos.acip, .pill-pos.unknown { background: var(--none-bg); color: var(--none-fg); }
+
+.conf { font-size: 0.75rem; font-weight: 600; }
+.conf.high { color: var(--give-fg); }
+.conf.medium { color: var(--warn-fg); }
+.conf.low { color: var(--stop-fg); }
+
+.state-notes { margin: 8px 0 0; padding-left: 18px; font-size: 0.8125rem; color: var(--text-2); }
+.state-sources { margin-top: 10px; font-size: 0.8125rem; color: var(--text-2); }
+.state-sources summary { cursor: pointer; }
+.state-sources ol { margin: 6px 0 0; padding-left: 20px; }
+
+/* Off-label / FDA note on the dose card */
+.label-note { margin: 0; font-size: 0.8125rem; color: var(--text-2); }
+
+/* Sample page */
+.sample { margin: 0 0 32px; }
+.sample-scenario { margin: 0 0 8px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--ref-bg, var(--surface-2)); border: 1px dashed var(--border-strong); font-size: 0.9375rem; }
+.sample-scenario strong { font-weight: 600; }
+
+/* ------------------------------------------------- COVID calculator additions */
+
+/* Overview: single-outcome lanes, and the blue "offer" outcome (decision 13) */
+.flow-outcomes.flow-one { grid-template-columns: 1fr; }
+.flow-offer { background: var(--plan-bg); border-color: var(--plan-bd); }
+.flow-offer, .flow-offer > span { color: var(--plan-fg); }
+
+/* Result statuses not used by the RSV tool */
+.status-offer .result-head { background: var(--plan-bg); color: var(--plan-fg); border-left-color: var(--plan-bd); }
+.status-complete .result-head { background: var(--give-bg); color: var(--give-fg); border-left-color: var(--none-bd); }
+.peek.status-offer { border-left-color: var(--plan-bd); }
+.peek.status-complete, .peek.status-not-eligible, .peek.status-out-of-scope { border-left-color: var(--none-bd); }
+
+.plan { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 0.9375rem; }
+.plan strong { font-weight: 600; }
+
+/* Desktop: the dose card plus state block can be taller than the screen, so
+   the sticky column scrolls on its own. */
+@media (min-width: 960px) {
+  .result-wrap { max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 4px; }
+}
+.result-actions-outer { margin-top: 12px; }
+.state-empty .state-body { margin: 0; padding: 12px 16px; }
+
+/* Form: sub-headings inside a card */
+.card h3.sub { margin: 16px 0 6px; font-size: 0.9375rem; }
+.card h3.sub .optional { margin-top: 2px; }
+.check-strong span { font-weight: 600; }
+.check-strong small { font-weight: 400; }
+.examples { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+
+/* Earlier-dose rows */
+.dose-rows { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.dose-row {
+  display: grid; gap: 8px 12px;
+  grid-template-columns: 1.5fr 1fr;
+  padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.dose-row .field { margin: 0; }
+.dose-row .field > label { font-size: 0.875rem; margin-bottom: 4px; }
+.dose-row .field:first-of-type { grid-column: 1 / -1; }
+.dose-num { grid-column: 1 / 2; font-weight: 600; font-size: 0.875rem; align-self: center; }
+.btn-remove {
+  grid-column: 2 / 3; grid-row: 1; justify-self: end;
+  min-height: 36px; padding: 4px 10px;
+  background: transparent; color: var(--stop-fg);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm); cursor: pointer; font-size: 0.875rem;
+}
+.dose-row .formula-hint { grid-column: 1 / -1; margin: 0; }
+@media (min-width: 640px) {
+  .dose-row { grid-template-columns: 1.3fr 1.2fr 1fr auto; align-items: end; }
+  .dose-num { grid-column: 1 / -1; grid-row: 1; }
+  .dose-row .field:first-of-type { grid-column: auto; }
+  .btn-remove { grid-column: 4; grid-row: 2; align-self: end; }
+}
+.btn-add { margin-top: 12px; }
+
+/* ------------------------------------- Combined calculator additions */
+
+/* Vaccine tabs (decision 20): always visible, any combination */
+.vx-tabs {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 16px;
+}
+.vx-tabs-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vx-tabs-label { font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); margin-right: 4px; }
+.vx-tab {
+  min-height: 40px; padding: 6px 14px 6px 12px;
+  border: 1px solid var(--border-strong); border-radius: 999px;
+  background: var(--surface); color: var(--text-2); font-weight: 600; cursor: pointer;
+}
+.vx-tab::before { content: "+"; display: inline-block; width: 1.1em; font-weight: 700; }
+.vx-tab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.vx-tab[aria-pressed="true"]::before { content: "\2713"; }
+.vx-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (min-width: 960px) { .result-wrap { top: 72px; max-height: calc(100vh - 88px); } }
+
+/* Small vaccine tags on shared "before vaccinating" items */
+.vx-tag {
+  display: inline-block; margin-right: 6px; padding: 0 6px;
+  border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border);
+  font-size: 0.75rem; font-weight: 700; color: var(--text-2); vertical-align: 1px;
+}
+.state-items .vx-label { font-weight: 700; }
+.field-label { display: block; font-weight: 600; margin-bottom: 6px; }
+
+/* One card per selected vaccine (decisions 21, 23) */
+.results { display: grid; gap: 12px; }
+.result-na .result-head { border-bottom: 0; }
+.result-na .result-head h2 { font-size: 1.0625rem; }
+.status-not-recommended .result-head { background: var(--none-bg); color: var(--none-fg); border-left-color: var(--none-bd); }
+
+/* Influenza doses this season: date only */
+.dose-row-simple { grid-template-columns: 1fr auto; }
+.dose-row-simple .field:first-of-type { grid-column: 1 / 2; }
+@media (min-width: 640px) {
+  .dose-row-simple { grid-template-columns: 1fr auto; }
+  .dose-row-simple .btn-remove { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 479px) {
+  .vx-tabs { padding: 6px 12px; }
+  .vx-tabs-label { display: none; }
+  .vx-tabs-inner { flex-wrap: nowrap; gap: 6px; }
+  .vx-tab { flex: 1 1 auto; min-height: 38px; padding: 4px 8px; font-size: 0.875rem; white-space: nowrap; }
+}
+
+/* Reference flowchart at the bottom of the page, closed by default */
+.overview-bottom { padding-top: 8px; padding-bottom: 8px; }

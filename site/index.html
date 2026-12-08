@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Respiratory Immunization Calculator</title>
+  <meta name="description" content="Decision support for RSV antibody in infants and young children, based on the AAP 2026 recommendations, with state-specific administration, coverage and season details.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <h1>Respiratory Immunization Calculator</h1>
+      <p class="subtitle">RSV antibody for infants and young children, per the AAP 2026 recommendations, with state rules for where it can be given and who pays</p>
+      <p class="privacy">Runs entirely in this browser. Nothing you enter is sent anywhere. Only your choice of state is saved between sessions, on this device.</p>
+    </div>
+  </header>
+
+  <div class="calc-intro">
+    <h2 id="h-calc">Calculator</h2>
+    <p>Enter the child's details. Results update as you type.</p>
+  </div>
+
+  <main class="layout" aria-labelledby="h-calc">
+    <form id="calc" class="form" novalidate autocomplete="off">
+
+      <section class="card card-input" aria-labelledby="h-child">
+        <h2 id="h-child">Child</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="visitDate">Visit date</label>
+            <input type="date" id="visitDate" name="visitDate" required>
+          </div>
+          <div class="field">
+            <label for="dob">Date of birth</label>
+            <input type="date" id="dob" name="dob" required>
+          </div>
+        </div>
+        <p class="age-chip" id="ageChip" hidden></p>
+        <div class="field">
+          <label for="state">State <span class="optional">For where it can be given, consent, coverage and the RSV season. Remembered on this device.</span></label>
+          <select id="state" name="state"><option value="">Choose a state</option></select>
+        </div>
+        <div class="field" id="countyField" hidden>
+          <label for="county">County <span class="optional">Florida sets RSV seasons by region.</span></label>
+          <select id="county" name="county"><option value="">Choose a county</option></select>
+        </div>
+        <fieldset class="field">
+          <legend>Insurance</legend>
+          <div class="segmented" role="radiogroup">
+            <label><input type="radio" name="insurance" value="private"><span>Private</span></label>
+            <label><input type="radio" name="insurance" value="medicaid"><span>Medicaid <small>or CHIP</small></span></label>
+            <label><input type="radio" name="insurance" value="uninsured"><span>Uninsured</span></label>
+            <label><input type="radio" name="insurance" value="unknown" checked><span>Not sure</span></label>
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="card card-input" id="secRisk" aria-labelledby="h-risk" hidden>
+        <h2 id="h-risk">Health and risk</h2>
+        <div id="rsvRiskBlock">
+          <h3 class="sub">RSV antibody high-risk criteria <span class="optional">At 8 through 19 months, only these children are immunized.</span></h3>
+          <div class="checklist" id="rsvRiskList"></div>
+        </div>
+      </section>
+
+      <section class="card card-input" id="secRsv" aria-labelledby="h-rsv">
+        <h2 id="h-rsv">RSV antibody</h2>
+        <div class="field">
+          <label for="weight">Weight <span class="optional">for the Beyfortus (nirsevimab) first-season dose</span></label>
+          <div class="input-unit">
+            <input type="number" id="weight" name="weight" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 5.2">
+            <select id="weightUnit" name="weightUnit" aria-label="Weight unit"><option value="kg">kg</option><option value="lb">lb</option></select>
+          </div>
+          <p class="hint" id="weightHint" hidden></p>
+        </div>
+        <fieldset class="field">
+          <legend>Most recent dose of Beyfortus (nirsevimab) or Enflonsia (clesrovimab)</legend>
+          <div class="segmented" role="radiogroup">
+            <label><input type="radio" name="priorProduct" value="none" checked><span>None</span></label>
+            <label><input type="radio" name="priorProduct" value="nirsevimab"><span>Beyfortus <small>(nirsevimab)</small></span></label>
+            <label><input type="radio" name="priorProduct" value="clesrovimab"><span>Enflonsia <small>(clesrovimab)</small></span></label>
+          </div>
+        </fieldset>
+        <div class="field" id="priorDateField" hidden>
+          <label for="priorDate">Date of that dose</label>
+          <input type="date" id="priorDate" name="priorDate">
+        </div>
+        <label class="check" id="rsvHalfField" hidden><input type="checkbox" name="rsvHalf"><span>Only 100 mg was given for the second-season dose <small>Half of the 200 mg dose</small></span></label>
+        <div id="maternalBlock" hidden>
+          <fieldset class="field">
+            <legend>Did the birthing parent receive Abrysvo (RSVpreF) during <em>this</em> pregnancy?</legend>
+            <div class="segmented" role="radiogroup">
+              <label><input type="radio" name="maternalStatus" value="yes"><span>Yes</span></label>
+              <label><input type="radio" name="maternalStatus" value="no"><span>No</span></label>
+              <label><input type="radio" name="maternalStatus" value="unknown"><span>Unknown</span></label>
+            </div>
+            <p class="hint">A dose in an earlier pregnancy does not protect this baby.</p>
+          </fieldset>
+          <div id="maternalYes" hidden>
+            <fieldset class="field">
+              <legend>Record the parent's dose by <span class="optional">either one is enough</span></legend>
+              <div class="segmented" role="radiogroup">
+                <label><input type="radio" name="maternalBy" value="date" checked><span>Dose date</span></label>
+                <label><input type="radio" name="maternalBy" value="ga"><span>Gestational age</span></label>
+              </div>
+            </fieldset>
+            <div class="field" id="maternalDateField">
+              <label for="maternalDate">Date of the parent's Abrysvo (RSVpreF) dose</label>
+              <input type="date" id="maternalDate" name="maternalDate">
+            </div>
+            <fieldset class="field" id="maternalGaField" hidden>
+              <legend>Gestational age at the vaccine <span class="optional">ACOG window: 32 0/7 to 36 6/7 weeks</span></legend>
+              <div class="ga">
+                <label class="ga-part"><input type="number" name="gaWeeks" inputmode="numeric" min="20" max="42" placeholder="34"><span>weeks</span></label>
+                <label class="ga-part"><input type="number" name="gaDays" inputmode="numeric" min="0" max="6" placeholder="0"><span>days</span></label>
+              </div>
+            </fieldset>
+            <details class="more">
+              <summary>Rare reasons to immunize anyway <span class="cite">S5</span></summary>
+              <div class="checklist" id="rareList"></div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="card card-input" aria-labelledby="h-today">
+        <h2 id="h-today">Before vaccinating</h2>
+        <div class="checklist">
+          <label class="check"><input type="checkbox" name="ill"><span>Moderately or severely ill today <small>with or without fever. Mild illness is not a reason to wait.</small></span></label>
+          <label class="check"><input type="checkbox" name="allergyNir"><span>Severe allergic reaction to Beyfortus (nirsevimab) or its components</span></label>
+          <label class="check"><input type="checkbox" name="allergyCle"><span>Severe allergic reaction to Enflonsia (clesrovimab) or its components</span></label>
+          <label class="check"><input type="checkbox" name="lossHad" id="lossHad"><span>Cardiopulmonary bypass, ECMO, plasmapheresis or exchange transfusion <small>since the last dose, or since birth if the parent was vaccinated</small></span></label>
+          <div class="field" id="lossDateField" hidden>
+            <label for="lossDate">Date of the procedure</label>
+            <input type="date" id="lossDate" name="lossDate">
+          </div>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <button type="button" class="btn-quiet" id="resetBtn">Clear form</button>
+      </div>
+    </form>
+
+    <aside class="result-wrap" aria-label="Results">
+      <div id="results" class="results" aria-live="polite"></div>
+      <div id="stateBlock"></div>
+      <div class="result-actions result-actions-outer" id="copyRow" hidden>
+        <button type="button" class="btn-primary" id="copyBtn">Copy chart note</button>
+        <span class="copy-status" id="copyStatus" role="status"></span>
+      </div>
+    </aside>
+  </main>
+
+  <a class="peek" id="peek" href="#results" hidden></a>
+
+  <section class="overview overview-bottom" aria-labelledby="h-overview">
+    <details class="overview-card" id="overview">
+      <summary>
+        <span class="overview-title">
+          <span class="tag">Reference</span>
+          <h2 id="h-overview">How the calculator decides</h2>
+        </span>
+        <span class="overview-toggle" aria-hidden="true"></span>
+      </summary>
+      <p class="hint">An overview of the AAP rules. Nothing to fill in here; use the calculator above for a specific recommendation.</p>
+
+      <div class="flow">
+        <div class="lane">
+          <div class="flow-node flow-age"><strong>RSV antibody</strong><span>Birth through 19 months</span></div>
+          <div class="flow-arrow" aria-hidden="true"></div>
+          <div class="flow-node flow-question">Under 8 months: did the parent get <strong>Abrysvo (RSVpreF)</strong> 14+ days before birth? 8–19 months: <strong>high risk</strong>?</div>
+          <div class="flow-arrow" aria-hidden="true"></div>
+          <div class="flow-outcomes">
+            <div class="flow-node flow-give">
+              <span class="flow-when">Under 8 months, not protected</span>
+              <strong class="flow-title">Give one dose</strong>
+              <span>Beyfortus (nirsevimab) 50 or 100 mg by weight, or Enflonsia (clesrovimab) 105 mg</span>
+            </div>
+            <div class="flow-node flow-give">
+              <span class="flow-when">8–19 months, high risk</span>
+              <strong class="flow-title">Give one dose</strong>
+              <span>Beyfortus (nirsevimab) 200 mg (two 100 mg)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-notes">
+        <div class="flow-row">
+          <span class="flow-row-label">Always</span>
+          <ul class="flow-checks">
+            <li>Defer if moderately or severely ill; never give a product after a severe allergic reaction to it</li>
+            <li>The dose never changes by state; where it can be given, consent, coverage and the RSV season do</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <footer class="footer">
+    <details class="settings">
+      <summary>Settings: RSV season dates</summary>
+      <p class="hint">Used when the chosen state has not published its own 2026–2027 RSV antibody season. Changes last until the page is closed or reloaded. Default season October 1 to March 31, with doses opening "shortly before" it on September 1. <span class="cite">T1, T2, T8</span></p>
+      <div class="grid-3">
+        <div class="field">
+          <label for="earlyStart">Doses open (MM-DD)</label>
+          <input type="text" id="earlyStart" inputmode="numeric" pattern="\d{2}-\d{2}" placeholder="09-01">
+        </div>
+        <div class="field">
+          <label for="seasonStart">Season starts (MM-DD)</label>
+          <input type="text" id="seasonStart" inputmode="numeric" pattern="\d{2}-\d{2}" placeholder="10-01">
+        </div>
+        <div class="field">
+          <label for="seasonEnd">Season ends (MM-DD)</label>
+          <input type="text" id="seasonEnd" inputmode="numeric" pattern="\d{2}-\d{2}" placeholder="03-31">
+        </div>
+      </div>
+      <p class="hint" id="settingsMsg" role="status"></p>
+      <button type="button" class="btn-quiet" id="settingsReset">Restore defaults</button>
+    </details>
+
+    <p><strong>Decision support only.</strong> This tool does not replace clinical judgment, the FDA labels, or state and local guidance. Check results against the sources before acting. State details were researched as of Nov 30, 2026 and can change; the state block lists its sources.</p>
+    <p>Sources: AAP <a href="https://doi.org/10.1542/peds.2026-079047" rel="noopener">RSV policy statement</a> and <a href="https://doi.org/10.1542/peds.2026-079049" rel="noopener">technical report</a> (2026); FDA labels for <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f08fa60-f674-432d-801b-1f9514bd9b39" rel="noopener">Beyfortus (nirsevimab)</a> and <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c9004a92-40e8-4cdb-b22d-d07929f8fc3b" rel="noopener">Enflonsia (clesrovimab)</a>.</p>
+    <p class="version" id="version"></p>
+    <p class="version">© 2026 Joseph Irvin and Lindsay Irvin. Open source: <a href="https://github.com/jirvin-PhD/respiratory-immunization-calculator" rel="noopener">source code</a> under <a href="https://www.gnu.org/licenses/gpl-3.0.html" rel="noopener">GPL-3.0</a>, rules documents under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>. Not affiliated with or endorsed by the AAP, CDC or FDA.</p>
+  </footer>
+
+  <script src="js/rsv-rules.js"></script>
+  <script src="js/state-rules.js"></script>
+  <script src="data/states.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

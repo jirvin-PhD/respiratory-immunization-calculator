@@ -1,0 +1,5 @@
+# Only the site/ folder is deployed.
+# Security headers live in site/_headers so they also apply to
+# drag-and-drop deploys of the site folder.
+[build]
+  publish = "site"
